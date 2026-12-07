@@ -1,0 +1,95 @@
+﻿@model OfirAndRazShop.Models.AdminDashboardViewModel
+@using OfirAndRazShop.Models
+@{
+    ViewData["Title"] = "Admin dashboard";
+}
+
+<h1 class="h3 mb-4">Admin dashboard</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm card-body">
+            <div class="text-muted small">Products in catalog</div>
+            <div class="fs-3 fw-bold">@Model.VisibleProducts</div>
+            <div class="small text-muted">@Model.HiddenProducts hidden</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm card-body">
+            <div class="text-muted small">Orders</div>
+            <div class="fs-3 fw-bold">@Model.TotalOrders</div>
+            <div class="small text-muted">@(Model.OrdersByStatus.GetValueOrDefault(OrderStatus.Pending)) pending</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm card-body">
+            <div class="text-muted small">Revenue</div>
+            <div class="fs-3 fw-bold">@Model.TotalRevenue.ToString("C")</div>
+            <div class="small text-muted">simulated payments</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card shadow-sm card-body">
+            <div class="text-muted small">Customers</div>
+            <div class="fs-3 fw-bold">@Model.CustomerCount</div>
+            <div class="small text-muted">registered</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Low stock (under 5)</span>
+                <a asp-controller="AdminProducts" asp-action="Index" class="small">Manage products</a>
+            </div>
+            @if (!Model.LowStock.Any())
+            {
+                <div class="card-body text-muted">All products are well stocked.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var p in Model.LowStock)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>@p.Name <span class="text-muted small">(@p.Category?.Name)</span></span>
+                            <span class="badge @(p.StockQuantity == 0 ? "bg-danger" : "bg-warning text-dark")">@p.StockQuantity left</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Recent orders</span>
+                <a asp-controller="AdminOrders" asp-action="Index" class="small">All orders</a>
+            </div>
+            @if (!Model.RecentOrders.Any())
+            {
+                <div class="card-body text-muted">No orders yet.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var o in Model.RecentOrders)
+                    {
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <a asp-controller="AdminOrders" asp-action="Details" asp-route-id="@o.Id">
+                                #@o.Id &middot; @o.User?.Email
+                            </a>
+                            <span>
+                                @o.TotalAmount.ToString("C")
+                                <partial name="_OrderStatusBadge" model="o.Status" />
+                            </span>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+</div>

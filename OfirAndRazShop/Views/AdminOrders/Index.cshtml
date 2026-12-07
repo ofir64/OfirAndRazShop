@@ -1,0 +1,68 @@
+﻿@model List<OfirAndRazShop.Models.Order>
+@using OfirAndRazShop.Models
+@{
+    ViewData["Title"] = "Manage orders";
+    var selected = ViewBag.Status as OrderStatus?;
+}
+
+<h1 class="h3 mb-3">Orders <span class="text-muted fs-6">(@Model.Count)</span></h1>
+
+<form method="get" asp-action="Index" class="row g-2 mb-3">
+    <div class="col-sm-5 col-lg-4">
+        <input name="search" value="@ViewBag.Search" class="form-control" placeholder="Order # or customer email" />
+    </div>
+    <div class="col-sm-4 col-lg-3">
+        <select name="status" class="form-select">
+            <option value="">All statuses</option>
+            @foreach (var s in Enum.GetValues<OrderStatus>())
+            {
+                <option value="@s" selected="@(s == selected)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-auto">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a asp-action="Index" class="btn btn-link">Clear</a>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No orders found.</div>
+}
+else
+{
+    <div class="card shadow-sm table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Order</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">#@o.Id</td>
+                        <td>@o.CreatedAt.ToString("g")</td>
+                        <td>
+                            <a asp-controller="AdminCustomers" asp-action="Details" asp-route-id="@o.UserId">@o.User?.Email</a>
+                        </td>
+                        <td>@o.Items.Sum(i => i.Quantity)</td>
+                        <td>@o.TotalAmount.ToString("C")</td>
+                        <td><partial name="_OrderStatusBadge" model="o.Status" /></td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-primary">Manage</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

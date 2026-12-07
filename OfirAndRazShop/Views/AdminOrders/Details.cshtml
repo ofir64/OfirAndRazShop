@@ -1,0 +1,76 @@
+﻿@model OfirAndRazShop.Models.Order
+@using OfirAndRazShop.Models
+@{
+    ViewData["Title"] = $"Order #{Model.Id}";
+}
+
+<a asp-action="Index" class="small">&larr; All orders</a>
+
+<div class="d-flex justify-content-between align-items-center mt-2 mb-1">
+    <h1 class="h3 mb-0">Order #@Model.Id</h1>
+    <partial name="_OrderStatusBadge" model="Model.Status" />
+</div>
+<p class="text-muted">
+    Placed on @Model.CreatedAt.ToString("f") by
+    <a asp-controller="AdminCustomers" asp-action="Details" asp-route-id="@Model.UserId">@Model.User?.Email</a>
+</p>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Product</th>
+                        <th>Unit price</th>
+                        <th>Qty</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@item.ProductName</td>
+                            <td>
+                                @if (item.UnitPrice < item.OriginalPrice)
+                                {
+                                    <span class="text-muted text-decoration-line-through me-1">@item.OriginalPrice.ToString("C")</span>
+                                }
+                                @item.UnitPrice.ToString("C")
+                            </td>
+                            <td>@item.Quantity</td>
+                            <td class="text-end">@item.Subtotal.ToString("C")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="3" class="text-end">Total paid</th>
+                        <th class="text-end">@Model.TotalAmount.ToString("C")</th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm card-body mb-3">
+            <h2 class="h6">Update status</h2>
+            <form asp-action="UpdateStatus" asp-route-id="@Model.Id" method="post">
+                <select name="status" class="form-select mb-2">
+                    @foreach (var s in Enum.GetValues<OrderStatus>())
+                    {
+                        <option value="@s" selected="@(s == Model.Status)">@s</option>
+                    }
+                </select>
+                <button type="submit" class="btn btn-primary w-100">Update status</button>
+            </form>
+        </div>
+
+        <div class="card shadow-sm card-body">
+            <h2 class="h6">Shipping address</h2>
+            <p class="mb-0">@Model.ShippingAddress</p>
+        </div>
+    </div>
+</div>
