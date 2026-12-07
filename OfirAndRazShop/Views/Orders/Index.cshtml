@@ -1,0 +1,48 @@
+﻿@model List<OfirAndRazShop.Models.Order>
+@{
+    ViewData["Title"] = "My orders";
+}
+
+<h1 class="h3 mb-4">My orders</h1>
+
+@if (!Model.Any())
+{
+    <div class="card card-body shadow-sm text-center py-5">
+        <p class="lead">You have not placed any orders yet.</p>
+        <div>
+            <a asp-controller="Products" asp-action="Index" class="btn btn-primary">Start shopping</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card shadow-sm table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Order</th>
+                    <th>Date</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">#@o.Id</td>
+                        <td>@o.CreatedAt.ToString("g")</td>
+                        <td>@o.Items.Sum(i => i.Quantity)</td>
+                        <td>@o.TotalAmount.ToString("C")</td>
+                        <td><partial name="_OrderStatusBadge" model="o.Status" /></td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@o.Id" class="btn btn-sm btn-outline-primary">View</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

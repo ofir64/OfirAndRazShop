@@ -1,0 +1,132 @@
+﻿@model List<OfirAndRazShop.Services.CartLine>
+@{
+    ViewData["Title"] = "Shopping cart";
+    var subtotal = Model.Sum(l => l.Product.Price * l.Quantity);
+    var discount = Model.Sum(l => l.DiscountPerUnit * l.Quantity);
+    var total = Model.Sum(l => l.LineTotal);
+    var hasProblems = Model.Any(l => !l.IsAvailable);
+}
+
+<h1 class="h3 mb-4">Shopping cart</h1>
+
+@if (!Model.Any())
+{
+    <div class="card shadow-sm text-center py-5">
+        <p class="lead mb-3">Your cart is empty.</p>
+        <div>
+            <a asp-controller="Products" asp-action="Index" class="btn btn-primary">Browse products</a>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product</th>
+                            <th>Unit price</th>
+                            <th>Quantity</th>
+                            <th class="text-end">Total</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var line in Model)
+                        {
+                            <tr class="@(line.IsAvailable ? "" : "table-danger")">
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img src="@(line.Product.ImageUrl ?? "/images/no-image.svg")" alt=""
+                                             style="width: 56px; height: 56px; object-fit: contain"
+                                             onerror="this.onerror=null;this.src='/images/no-image.svg';" />
+                                        <div>
+                                            <a asp-controller="Products" asp-action="Details" asp-route-id="@line.Product.Id"
+                                               class="fw-semibold text-decoration-none">@line.Product.Name</a>
+                                            <div class="small text-muted">@line.Product.Category?.Name</div>
+
+                                            @if (!line.Product.IsVisible)
+                                            {
+                                                <div class="small text-danger">No longer available. Please remove it.</div>
+                                            }
+                                            else if (line.Product.StockQuantity == 0)
+                                            {
+                                                <div class="small text-danger">Out of stock. Please remove it.</div>
+                                            }
+                                            else if (line.Quantity > line.Product.StockQuantity)
+                                            {
+                                                <div class="small text-danger">Only @line.Product.StockQuantity in stock. Please lower the quantity.</div>
+                                            }
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <partial name="_Price" model="line.Product" />
+                                    @if (line.DiscountPerUnit > 0)
+                                    {
+                                        <div class="small text-success">You save @line.DiscountPerUnit.ToString("C")</div>
+                                    }
+                                </td>
+                                <td>
+                                    <form asp-action="Update" method="post" class="d-flex gap-1">
+                                        <input type="hidden" name="productId" value="@line.Product.Id" />
+                                        <input type="number" name="quantity" value="@line.Quantity" min="1" max="10"
+                                               class="form-control form-control-sm" style="width: 70px" />
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">Update</button>
+                                    </form>
+                                </td>
+                                <td class="text-end fw-semibold">@line.LineTotal.ToString("C")</td>
+                                <td>
+                                    <form asp-action="Remove" method="post">
+                                        <input type="hidden" name="productId" value="@line.Product.Id" />
+                                        <button type="submit" class="btn btn-sm btn-link text-danger">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <form asp-action="Clear" method="post" class="mt-2"
+                  onsubmit="return confirm('Remove all items from your cart?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Clear cart</button>
+            </form>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm card-body">
+                <h2 class="h5">Order summary</h2>
+                <dl class="row mb-2">
+                    <dt class="col-6 fw-normal">Subtotal</dt>
+                    <dd class="col-6 text-end">@subtotal.ToString("C")</dd>
+
+                    <dt class="col-6 fw-normal text-success">Discount</dt>
+                    <dd class="col-6 text-end text-success">-@discount.ToString("C")</dd>
+
+                    <dt class="col-6">Total</dt>
+                    <dd class="col-6 text-end fw-bold fs-5">@total.ToString("C")</dd>
+                </dl>
+                <p class="small text-muted">Prices and stock are checked again at checkout.</p>
+
+                @if (hasProblems)
+                {
+                    <div class="alert alert-warning small">Please fix the highlighted items before checkout.</div>
+                    <button class="btn btn-primary w-100" disabled>Proceed to checkout</button>
+                }
+                else if (!(User.Identity?.IsAuthenticated ?? false))
+                {
+                    <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="/Cart"
+                       class="btn btn-primary w-100">Log in to checkout</a>
+                    <p class="small text-muted mt-2 mb-0">Your cart will be kept after you log in.</p>
+                }
+                else
+                {
+                    <a asp-controller="Checkout" asp-action="Index" class="btn btn-primary w-100">Proceed to checkout</a>
+                }
+            </div>
+        </div>
+    </div>
+}

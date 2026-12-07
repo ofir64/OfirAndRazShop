@@ -1,0 +1,13 @@
+﻿@model OfirAndRazShop.Models.Product
+
+@if (Model.IsDiscountActive)
+{
+    <div>
+        <span class="text-muted text-decoration-line-through me-2">@Model.Price.ToString("C")</span>
+        <span class="fw-bold text-danger">@Model.CurrentPrice.ToString("C")</span>
+    </div>
+}
+else
+{
+    <div class="fw-bold">@Model.Price.ToString("C")</div>
+}

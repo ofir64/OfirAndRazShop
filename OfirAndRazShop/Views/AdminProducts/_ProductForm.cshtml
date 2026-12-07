@@ -1,0 +1,105 @@
+﻿@model OfirAndRazShop.Models.Product
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="row g-3">
+    <div class="col-md-8">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="CategoryId" class="form-label"></label>
+        <select asp-for="CategoryId" asp-items="ViewBag.Categories" class="form-select">
+            <option value="0">-- Choose category --</option>
+        </select>
+        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Description" class="form-label"></label>
+        <textarea asp-for="Description" rows="3" class="form-control"></textarea>
+        <span asp-validation-for="Description" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Price" class="form-label">Price ($)</label>
+        <input asp-for="Price" type="number" step="0.01" min="0.01" class="form-control" />
+        <span asp-validation-for="Price" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        @if (Model.Id == 0)
+        {
+            <label asp-for="StockQuantity" class="form-label">Initial stock</label>
+            <input asp-for="StockQuantity" type="number" min="0" class="form-control" />
+            <span asp-validation-for="StockQuantity" class="text-danger small"></span>
+        }
+        else
+        {
+            <label class="form-label">Stock</label>
+            <input class="form-control" value="@Model.StockQuantity" disabled />
+            <div class="form-text">Use "Restock" in the product list to add units.</div>
+        }
+    </div>
+
+    <div class="col-md-4 d-flex align-items-end">
+        <div class="form-check mb-2">
+            <input asp-for="IsHidden" class="form-check-input" />
+            <label asp-for="IsHidden" class="form-check-label">Hidden from catalog</label>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Specifications" class="form-label"></label>
+        <textarea asp-for="Specifications" rows="4" class="form-control"
+                  placeholder="RAM: 16 GB; Storage: 512 GB SSD; Screen: 15.6 inch"></textarea>
+        <div class="form-text">Format: <code>Key: Value; Key: Value</code>. The AI assistant uses these specifications.</div>
+        <span asp-validation-for="Specifications" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="ImageUrl" class="form-label"></label>
+        <input asp-for="ImageUrl" class="form-control" placeholder="/images/products/name.jpg" />
+        <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label class="form-label" for="imageFile">Or upload an image</label>
+        <input type="file" id="imageFile" name="imageFile" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+        <span class="text-danger small">@Html.ValidationMessage("imageFile")</span>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+    {
+        <div class="col-12">
+            <img src="@Model.ImageUrl" alt="Current image" style="max-height: 120px"
+                 class="border rounded p-1 bg-white"
+                 onerror="this.onerror=null;this.src='/images/no-image.svg';" />
+        </div>
+    }
+
+    <div class="col-12">
+        <hr />
+        <h2 class="h6">Discount <span class="text-muted fw-normal">(optional, at most 7 days)</span></h2>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="DiscountPrice" class="form-label">Discount price ($)</label>
+        <input asp-for="DiscountPrice" type="number" step="0.01" min="0.01" class="form-control" />
+        <span asp-validation-for="DiscountPrice" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="DiscountStart" class="form-label"></label>
+        <input asp-for="DiscountStart" class="form-control" />
+        <span asp-validation-for="DiscountStart" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="DiscountEnd" class="form-label"></label>
+        <input asp-for="DiscountEnd" class="form-control" />
+        <span asp-validation-for="DiscountEnd" class="text-danger small"></span>
+    </div>
+</div>

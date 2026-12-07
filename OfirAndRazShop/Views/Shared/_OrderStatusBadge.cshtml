@@ -1,0 +1,12 @@
+﻿@model OfirAndRazShop.Models.OrderStatus
+@{
+    var css = Model switch
+    {
+        OfirAndRazShop.Models.OrderStatus.Pending => "bg-secondary",
+        OfirAndRazShop.Models.OrderStatus.Processing => "bg-info text-dark",
+        OfirAndRazShop.Models.OrderStatus.Shipped => "bg-primary",
+        OfirAndRazShop.Models.OrderStatus.Delivered => "bg-success",
+        _ => "bg-light text-dark"
+    };
+}
+<span class="badge @css">@Model</span>

@@ -1,0 +1,40 @@
+﻿@model OfirAndRazShop.Models.HomeViewModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<section class="hero p-5 mb-5 text-center">
+    <h1 class="display-5 fw-bold">Welcome to OfirAndRaz Shop</h1>
+    <p class="lead">Laptops, phones, headphones and more, with a smart AI shopping assistant.</p>
+    <p class="fs-4"><span class="fw-bold">@Model.ProductCount</span> products available</p>
+    <a asp-controller="Products" asp-action="Index" class="btn btn-light btn-lg">Start shopping</a>
+</section>
+
+<h2 class="h4 mb-3">Shop by category</h2>
+<div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3 mb-5">
+    @foreach (var c in Model.Categories)
+    {
+        <div class="col">
+            <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@c.Id"
+               class="card h-100 text-decoration-none text-dark shadow-sm product-card">
+                <div class="card-body text-center">
+                    <h3 class="h6 mb-1">@c.Name</h3>
+                    <small class="text-muted">@c.ProductCount products</small>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+@if (Model.OnSale.Any())
+{
+    <h2 class="h4 mb-3">On sale now</h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+        @foreach (var p in Model.OnSale)
+        {
+            <div class="col">
+                <partial name="_ProductCard" model="p" />
+            </div>
+        }
+    </div>
+}

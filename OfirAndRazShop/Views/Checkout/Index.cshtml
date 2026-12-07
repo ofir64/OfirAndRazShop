@@ -1,0 +1,106 @@
+﻿@model OfirAndRazShop.Models.CheckoutViewModel
+@{
+    ViewData["Title"] = "Checkout";
+}
+
+<h1 class="h3 mb-1">Checkout</h1>
+<p class="text-muted mb-4">
+    @(Model.Form.ProductId.HasValue ? "Buy Now" : "Paying for your cart") &middot; Secure connection (HTTPS)
+</p>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <form asp-action="Confirm" method="post" id="checkoutForm" class="card card-body shadow-sm" autocomplete="off">
+            <div asp-validation-summary="ModelOnly" class="text-danger fw-semibold mb-2"></div>
+
+            <input type="hidden" asp-for="Form.CheckoutId" />
+            <input type="hidden" asp-for="Form.ProductId" />
+            <input type="hidden" asp-for="Form.Quantity" />
+            <input type="hidden" asp-for="Form.ExpectedTotal" />
+
+            <h2 class="h5">Shipping</h2>
+            <label asp-for="Form.ShippingAddress" class="form-label"></label>
+            <textarea asp-for="Form.ShippingAddress" rows="2" class="form-control"
+                      placeholder="Street, number, city, zip code"></textarea>
+            <span asp-validation-for="Form.ShippingAddress" class="text-danger small"></span>
+
+            <h2 class="h5 mt-4">Payment</h2>
+            <div class="alert alert-info small">
+                <strong>Demo mode:</strong> no real payment is made and card details are never stored.<br />
+                <code>4242 4242 4242 4242</code> &rarr; approved &nbsp;|&nbsp;
+                <code>4000 0000 0000 0002</code> &rarr; declined &nbsp;|&nbsp;
+                <code>4000 0000 0000 9995</code> &rarr; insufficient funds
+            </div>
+
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="Form.CardholderName" class="form-label"></label>
+                    <input asp-for="Form.CardholderName" class="form-control" />
+                    <span asp-validation-for="Form.CardholderName" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Form.CardNumber" class="form-label"></label>
+                    <input asp-for="Form.CardNumber" class="form-control" inputmode="numeric"
+                           maxlength="23" placeholder="1234 5678 9012 3456" />
+                    <span asp-validation-for="Form.CardNumber" class="text-danger small"></span>
+                </div>
+                <div class="col-6">
+                    <label asp-for="Form.Expiry" class="form-label"></label>
+                    <input asp-for="Form.Expiry" class="form-control" maxlength="5" placeholder="MM/YY" />
+                    <span asp-validation-for="Form.Expiry" class="text-danger small"></span>
+                </div>
+                <div class="col-6">
+                    <label asp-for="Form.Cvv" class="form-label"></label>
+                    <input asp-for="Form.Cvv" type="password" class="form-control" inputmode="numeric" maxlength="4" />
+                    <span asp-validation-for="Form.Cvv" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <button type="submit" id="payButton" class="btn btn-success btn-lg w-100 mt-4">
+                Confirm payment (@Model.Total.ToString("C"))
+            </button>
+        </form>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm card-body">
+            <h2 class="h5">Order summary</h2>
+            <ul class="list-unstyled mb-3">
+                @foreach (var l in Model.Lines)
+                {
+                    <li class="d-flex justify-content-between py-2 border-bottom">
+                        <span>@l.Product.Name <span class="text-muted">&times; @l.Quantity</span></span>
+                        <span>@l.LineTotal.ToString("C")</span>
+                    </li>
+                }
+            </ul>
+            <dl class="row mb-0">
+                <dt class="col-6 fw-normal">Subtotal</dt>
+                <dd class="col-6 text-end">@Model.Subtotal.ToString("C")</dd>
+
+                <dt class="col-6 fw-normal text-success">Discount</dt>
+                <dd class="col-6 text-end text-success">-@Model.Discount.ToString("C")</dd>
+
+                <dt class="col-6">Total</dt>
+                <dd class="col-6 text-end fw-bold fs-5">@Model.Total.ToString("C")</dd>
+            </dl>
+            @if (Model.Form.ProductId.HasValue)
+            {
+                <p class="small text-muted mt-2 mb-0">Buy Now purchases this product only. Your cart is not changed.</p>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // UX only: stop accidental double-clicks.
+        // The real protection is on the server (unique CheckoutId + transaction).
+        $('#checkoutForm').on('submit', function () {
+            if ($(this).valid()) {
+                $('#payButton').prop('disabled', true).text('Processing payment...');
+            }
+        });
+    </script>
+}
