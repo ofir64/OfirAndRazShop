@@ -98,6 +98,43 @@ app.UseRouting();
 app.UseRateLimiter();
 app.UseSession();
 
+// Identity's built-in account pages: keep only what the shop uses
+// (Register, Login, Logout, Access denied, Change password).
+// The other pages need an email server or are not part of the project, so they redirect.
+var blockedAccountPages = new HashSet<string>
+{
+    "/identity/account/forgotpassword",
+    "/identity/account/forgotpasswordconfirmation",
+    "/identity/account/resetpassword",
+    "/identity/account/resetpasswordconfirmation",
+    "/identity/account/resendemailconfirmation",
+    "/identity/account/confirmemail",
+    "/identity/account/confirmemailchange",
+    "/identity/account/registerconfirmation",
+    "/identity/account/externallogin",
+    "/identity/account/loginwith2fa",
+    "/identity/account/loginwithrecoverycode"
+};
+
+app.Use(async (context, next) =>
+{
+    var path = (context.Request.Path.Value ?? "").TrimEnd('/').ToLowerInvariant();
+
+    if (path.StartsWith("/identity/account/manage") && path != "/identity/account/manage/changepassword")
+    {
+        context.Response.Redirect("/Identity/Account/Manage/ChangePassword");
+        return;
+    }
+
+    if (blockedAccountPages.Contains(path))
+    {
+        context.Response.Redirect("/Identity/Account/Login");
+        return;
+    }
+
+    await next();
+});
+
 app.UseAuthorization();
 
 app.MapStaticAssets();

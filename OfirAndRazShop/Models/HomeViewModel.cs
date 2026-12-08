@@ -13,5 +13,6 @@
         public int ProductCount { get; set; }
         public List<CategorySummary> Categories { get; set; } = new();
         public List<Product> OnSale { get; set; } = new();
+        public List<Product> BestSellers { get; set; } = new();
     }
 }

@@ -1,40 +1,141 @@
 ﻿@model OfirAndRazShop.Models.HomeViewModel
 @{
     ViewData["Title"] = "Home";
+
+    string CategoryIcon(string name) => name switch
+    {
+        "Laptops" => "bi-laptop",
+        "Smartphones" => "bi-phone",
+        "Headphones" => "bi-headphones",
+        "Monitors" => "bi-display",
+        "Smartwatches" => "bi-smartwatch",
+        _ => "bi-grid"
+    };
+
+    var heroProducts = Model.OnSale.Concat(Model.BestSellers).DistinctBy(p => p.Id).Take(3).ToList();
 }
 
-<section class="hero p-5 mb-5 text-center">
-    <h1 class="display-5 fw-bold">Welcome to OfirAndRaz Shop</h1>
-    <p class="lead">Laptops, phones, headphones and more, with a smart AI shopping assistant.</p>
-    <p class="fs-4"><span class="fw-bold">@Model.ProductCount</span> products available</p>
-    <a asp-controller="Products" asp-action="Index" class="btn btn-light btn-lg">Start shopping</a>
+<!-- Hero -->
+<section class="hero p-4 p-md-5 mb-5">
+    <div class="row align-items-center g-4">
+        <div class="col-lg-6">
+            <span class="badge rounded-pill bg-white text-primary mb-3 px-3 py-2">
+                <i class="bi bi-stars me-1"></i>New: AI shopping assistant
+            </span>
+            <h1 class="display-5 fw-bold mb-3">Tech you'll love, picked for you.</h1>
+            <p class="lead mb-4">
+                Laptops, phones, headphones and more. Tell our AI assistant what you need and your budget,
+                and it will find the right product.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <a asp-controller="Products" asp-action="Index" class="btn btn-light btn-lg px-4">Shop now</a>
+                <button type="button" class="btn btn-outline-light btn-lg px-4"
+                        onclick="document.getElementById('chat-toggle').click()">
+                    <i class="bi bi-robot me-1"></i>Ask the AI
+                </button>
+            </div>
+            <div class="d-flex gap-5">
+                <div>
+                    <div class="hero-stat">@Model.ProductCount</div>
+                    <div class="small text-white-50">products available</div>
+                </div>
+                <div>
+                    <div class="hero-stat">@Model.Categories.Count</div>
+                    <div class="small text-white-50">categories</div>
+                </div>
+            </div>
+        </div>
+
+        @if (heroProducts.Any())
+        {
+            <div class="col-lg-6 d-none d-lg-block">
+                <div class="hero-images">
+                    @foreach (var p in heroProducts)
+                    {
+                        <a asp-controller="Products" asp-action="Details" asp-route-id="@p.Id" class="tile" title="@p.Name">
+                            <img src="@(p.ImageUrl ?? "/images/no-image.svg")" alt="@p.Name"
+                                 onerror="this.onerror=null;this.src='/images/no-image.svg';" />
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
 </section>
 
-<h2 class="h4 mb-3">Shop by category</h2>
+<!-- Features -->
+<section class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-5">
+    <div class="col">
+        <div class="card card-body shadow-sm h-100 feature">
+            <i class="bi bi-truck"></i>
+            <div><div class="fw-semibold">Free shipping</div><div class="small text-muted">On every order</div></div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card card-body shadow-sm h-100 feature">
+            <i class="bi bi-shield-lock"></i>
+            <div><div class="fw-semibold">Secure checkout</div><div class="small text-muted">HTTPS and safe demo payments</div></div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card card-body shadow-sm h-100 feature">
+            <i class="bi bi-robot"></i>
+            <div><div class="fw-semibold">AI assistant</div><div class="small text-muted">Find the right product fast</div></div>
+        </div>
+    </div>
+    <div class="col">
+        <div class="card card-body shadow-sm h-100 feature">
+            <i class="bi bi-box-seam"></i>
+            <div><div class="fw-semibold">Live stock</div><div class="small text-muted">Real-time availability</div></div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories -->
+<div class="d-flex justify-content-between align-items-end mb-3">
+    <h2 class="h4 section-title mb-0">Shop by category</h2>
+    <a asp-controller="Products" asp-action="Index" class="small">View all products</a>
+</div>
 <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3 mb-5">
     @foreach (var c in Model.Categories)
     {
         <div class="col">
             <a asp-controller="Products" asp-action="Index" asp-route-categoryId="@c.Id"
-               class="card h-100 text-decoration-none text-dark shadow-sm product-card">
-                <div class="card-body text-center">
-                    <h3 class="h6 mb-1">@c.Name</h3>
-                    <small class="text-muted">@c.ProductCount products</small>
-                </div>
+               class="card h-100 text-decoration-none text-dark shadow-sm product-card category-tile">
+                <i class="bi @CategoryIcon(c.Name)"></i>
+                <h3 class="h6 mt-2 mb-1">@c.Name</h3>
+                <small class="text-muted">@c.ProductCount products</small>
             </a>
         </div>
     }
 </div>
 
+<!-- On sale -->
 @if (Model.OnSale.Any())
 {
-    <h2 class="h4 mb-3">On sale now</h2>
-    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <h2 class="h4 section-title mb-0"><i class="bi bi-fire text-danger me-1"></i>On sale now</h2>
+        <a asp-controller="Products" asp-action="Index" asp-route-onSaleOnly="true" class="small">See all deals</a>
+    </div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 mb-5">
         @foreach (var p in Model.OnSale)
         {
-            <div class="col">
-                <partial name="_ProductCard" model="p" />
-            </div>
+            <div class="col"><partial name="_ProductCard" model="p" /></div>
+        }
+    </div>
+}
+
+<!-- Best sellers -->
+@if (Model.BestSellers.Any())
+{
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <h2 class="h4 section-title mb-0"><i class="bi bi-trophy text-warning me-1"></i>Best sellers</h2>
+        <a asp-controller="Products" asp-action="Index" asp-route-sort="popular" class="small">See more</a>
+    </div>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3">
+        @foreach (var p in Model.BestSellers)
+        {
+            <div class="col"><partial name="_ProductCard" model="p" /></div>
         }
     </div>
 }

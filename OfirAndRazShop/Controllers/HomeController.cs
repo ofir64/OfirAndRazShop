@@ -40,6 +40,15 @@ namespace OfirAndRazShop.Controllers
                     .Where(p => !p.IsHidden && !p.IsDeleted &&
                                 p.DiscountPrice != null && p.DiscountStart <= now && p.DiscountEnd >= now)
                     .Take(4)
+                    .ToListAsync(),
+
+                // Best sellers = most units sold (orders exist only after successful payment)
+                BestSellers = await _db.Products
+                    .Include(p => p.Category)
+                    .Where(p => !p.IsHidden && !p.IsDeleted)
+                    .OrderByDescending(p => _db.OrderItems.Where(oi => oi.ProductId == p.Id).Sum(oi => (int?)oi.Quantity) ?? 0)
+                    .ThenBy(p => p.Name)
+                    .Take(4)
                     .ToListAsync()
             };
 
