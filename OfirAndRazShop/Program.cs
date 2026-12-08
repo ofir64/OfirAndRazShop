@@ -1,8 +1,9 @@
+using System.Globalization;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using OfirAndRazShop.Data;
 using OfirAndRazShop.Services;
-using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,6 +22,17 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.Requ
     .AddRoles<IdentityRole>()
     .AddUserManager<ShopUserManager>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
+
+// Secure authentication cookie
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.HttpOnly = true;                              // JavaScript cannot read it
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;     // sent over HTTPS only
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+    options.SlidingExpiration = true;
+});
+
 builder.Services.AddControllersWithViews();
 
 // Session (used for the guest shopping cart)
@@ -30,9 +42,39 @@ builder.Services.AddSession(options =>
     options.IdleTimeout = TimeSpan.FromHours(2);
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<CartService>();
+
+// AI assistant (settings: appsettings.json + User Secrets for the API key)
+builder.Services.Configure<AiAssistantOptions>(builder.Configuration.GetSection("AiAssistant"));
+builder.Services.AddHttpClient<GeminiAiService>();
+
+// Rate limiting: max 10 AI questions per minute per user (or per IP for guests)
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("ai", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.User.Identity?.Name
+                          ?? httpContext.Connection.RemoteIpAddress?.ToString()
+                          ?? "anonymous",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            new { error = "Too many questions in a short time. Please wait a minute and try again." },
+            cancellationToken);
+    };
+});
 
 var app = builder.Build();
 await DbSeeder.SeedAsync(app.Services);
@@ -53,6 +95,7 @@ app.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}");
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
+app.UseRateLimiter();
 app.UseSession();
 
 app.UseAuthorization();

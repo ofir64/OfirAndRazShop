@@ -1,0 +1,30 @@
+﻿<div id="chat-widget">
+    <div id="chat-panel" class="card shadow-lg d-none">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <strong>AI Shopping Assistant</strong>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" id="chat-clear" class="btn btn-sm btn-outline-light py-0">Clear</button>
+                <button type="button" id="chat-close" class="btn-close btn-close-white" aria-label="Close"></button>
+            </div>
+        </div>
+
+        <div id="chat-messages" class="card-body"></div>
+
+        <div class="card-footer bg-white">
+            <div id="chat-suggestions" class="d-flex flex-wrap gap-1 mb-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary chat-suggestion">Laptop under $800 with 16 GB RAM</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary chat-suggestion">Compare iPhone 16 and Galaxy S25</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary chat-suggestion">Is the Sony WH-1000XM5 in stock?</button>
+            </div>
+            <form id="chat-form" class="d-flex gap-2" autocomplete="off">
+                @Html.AntiForgeryToken()
+                <input id="chat-input" class="form-control" maxlength="500" placeholder="Ask about our products..." dir="auto" />
+                <button type="submit" id="chat-send" class="btn btn-primary">Send</button>
+            </form>
+        </div>
+    </div>
+
+    <button type="button" id="chat-toggle" class="btn btn-primary rounded-pill shadow px-3 py-2">
+        &#128172; AI Assistant
+    </button>
+</div>
